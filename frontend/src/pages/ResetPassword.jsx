@@ -40,13 +40,12 @@ const ResetPassword = () => {
     };
 
     return (
-        <>
-            <Navbar />
-            <div className='flex items-center justify-center mt-28'>
-                <div className='w-96 border rounded bg-white px-7 py-10'>
-                    <form onSubmit={handleResetPassword}>
-                        <h4 className='text-2xl mb-7'>Reset Password</h4>
+        <div className='flex items-center justify-center min-h-screen bg-[var(--bg-secondary)] relative overflow-hidden'>
+            <div className='w-96 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-10 shadow-xl relative z-10 animate-fade-in-up'>
+                <form onSubmit={handleResetPassword}>
+                    <h4 className='text-2xl mb-7 font-bold text-[var(--text-primary)] text-center'>Reset Password</h4>
 
+                    <div className='space-y-4 mb-4'>
                         <PasswordInput
                             placeholder='New Password'
                             value={password}
@@ -58,17 +57,17 @@ const ResetPassword = () => {
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
                         />
+                    </div>
 
-                        {error && <p className='text-red-500 text-xs pb-1'>{error}</p>}
-                        {message && <p className='text-green-500 text-xs pb-1'>{message}</p>}
+                    {error && <p className='text-red-500 text-xs pb-1 font-medium bg-red-100 dark:bg-red-900/30 p-2 rounded mb-2'>{error}</p>}
+                    {message && <p className='text-green-500 text-xs pb-1 font-medium bg-green-100 dark:bg-green-900/30 p-2 rounded mb-2'>{message}</p>}
 
-                        <button type='submit' className='btn-primary' disabled={loading}>
-                            {loading ? "Resetting..." : "Reset Password"}
-                        </button>
-                    </form>
-                </div>
+                    <button type='submit' className='btn-primary w-full' disabled={loading}>
+                        {loading ? "Resetting..." : "Reset Password"}
+                    </button>
+                </form>
             </div>
-        </>
+        </div>
     );
 };
 

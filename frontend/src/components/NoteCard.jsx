@@ -1,5 +1,7 @@
 import React from 'react';
-import { MdOutlinePushPin, MdCreate, MdDelete } from 'react-icons/md';
+import { MdOutlinePushPin, MdCreate, MdDelete, MdLock, MdVisibility } from 'react-icons/md';
+import ReactMarkdown from 'react-markdown';
+import moment from "moment";
 
 const NoteCard = ({
     title,
@@ -10,56 +12,57 @@ const NoteCard = ({
     isProtected,
     onEdit,
     onDelete,
-    onPinNote
+    onPinNote,
+    onClick
 }) => {
     return (
-        <div className='glass-effect glass-effect-hover rounded-2xl p-5 relative overflow-hidden group animate-fade-in-up'>
-            {/* Gradient accent corner */}
-            <div className="absolute top-0 right-0 w-24 h-24 premium-gradient opacity-10 blur-2xl -mr-10 -mt-10 group-hover:opacity-20 transition-opacity"></div>
+        <div className='group relative bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-5 transition-all duration-300 hover:shadow-[var(--shadow-md)] hover:-translate-y-1 cursor-pointer ease-out'>
+            <div className='flex items-center justify-between'>
+                <div className='flex items-center gap-2'>
+                    {isProtected && <MdLock className='text-[var(--primary-color)] text-lg' />}
+                    <h6 className='text-lg font-bold text-[var(--text-primary)] line-clamp-1'>
+                        {title}
+                    </h6>
+                </div>
 
-            <div className='flex items-start justify-between mb-4'>
-                <div className='flex-1'>
-                    <h6 className='text-lg font-bold text-slate-800 dark:text-slate-100 leading-tight mb-1'>{title}</h6>
-                    <span className='text-[10px] uppercase tracking-wider text-slate-400 font-semibold'>
-                        {new Date(date).toLocaleDateString()}
+                <div className='flex items-center gap-2'>
+                    {isPinned && <MdOutlinePushPin className='text-[var(--primary-color)] text-xl' />}
+                    <span className='text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-primary)] px-2 py-1 rounded-md border border-[var(--border-color)]'>
+                        {date ? new Date(date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}
                     </span>
                 </div>
-                {isProtected ? (
-                    <div className='bg-indigo-50 dark:bg-indigo-900/30 p-1.5 rounded-lg border border-indigo-100 dark:border-indigo-800/50'>
-                        <span className='text-[10px] text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-tighter'>Protected</span>
-                    </div>
-                ) : (
-                    <MdOutlinePushPin
-                        className={`text-2xl cursor-pointer transition-all duration-300 ${isPinned ? 'text-indigo-600 scale-110' : 'text-slate-200 hover:text-slate-400'}`}
-                        onClick={onPinNote}
-                    />
-                )}
             </div>
 
-            <p className='text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6 font-medium line-clamp-3'>
-                {content}
-            </p>
+            <div className='text-[var(--text-secondary)] text-sm line-clamp-3 mb-4 min-h-[60px] markdown-preview'>
+                <ReactMarkdown>{content}</ReactMarkdown>
+            </div>
 
-            <div className='flex items-center justify-between mt-auto'>
-                <div className='flex flex-wrap gap-1.5'>
-                    {tags.map((item, index) => (
-                        <span key={index} className='text-[9px] font-bold uppercase tracking-widest px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700'>
-                            {item}
-                        </span>
-                    ))}
+            <div className='flex items-center justify-between mt-5 pt-4 border-t border-[var(--border-color)]'>
+                <div className='flex gap-2 text-xs font-semibold text-[var(--text-secondary)] opacity-80'>
+                    {tags.map((tag, i) => <span key={i}>#{tag}</span>)}
                 </div>
-                <div className='flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-x-2 group-hover:translate-x-0'>
+
+                <div className='flex items-center gap-1'>
                     <button
-                        onClick={onEdit}
-                        className='p-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-900/30 text-slate-400 hover:text-emerald-600 transition-all'
+                        className='p-2 rounded-full hover:bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--primary-color)] transition-colors'
+                        onClick={(e) => { e.stopPropagation(); onClick ? onClick() : null; }} // Handle View logic
+                        title="View"
                     >
-                        <MdCreate className='text-lg' />
+                        <MdVisibility className='text-xl' />
                     </button>
                     <button
-                        onClick={onDelete}
-                        className='p-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/30 text-slate-400 hover:text-rose-600 transition-all'
+                        className='p-2 rounded-full hover:bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--primary-color)] transition-colors'
+                        onClick={(e) => { e.stopPropagation(); onEdit(); }}
+                        title="Edit"
                     >
-                        <MdDelete className='text-lg' />
+                        <MdCreate className='text-xl' />
+                    </button>
+                    <button
+                        className='p-2 rounded-full hover:bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-red-500 transition-colors'
+                        onClick={(e) => { e.stopPropagation(); onDelete(); }}
+                        title="Delete"
+                    >
+                        <MdDelete className='text-xl' />
                     </button>
                 </div>
             </div>

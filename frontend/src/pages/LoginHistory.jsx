@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import Navbar from '../components/Navbar';
+import MainLayout from '../components/MainLayout';
 import axiosInstance from '../utils/axiosInstance';
 import { useNavigate } from 'react-router-dom';
 
@@ -30,25 +30,26 @@ const LoginHistory = () => {
     };
 
     return (
-        <>
-            <Navbar userInfo={userInfo} />
-            <div className='container mx-auto px-4 md:px-8 mt-10'>
-                <h2 className='text-3xl font-bold text-[var(--text-primary)] mb-6 drop-shadow-sm'>Login History</h2>
 
+        <MainLayout userInfo={userInfo}>
+            <div className='max-w-6xl mx-auto'>
+                <h2 className='text-3xl font-bold text-[var(--text-primary)] mb-6 drop-shadow-sm'>
+                    Login History
+                </h2>
 
-                <div className='glass-effect rounded-xl overflow-hidden shadow-2xl border border-white/10'>
+                <div className='bg-[var(--card-bg)] rounded-xl overflow-hidden shadow-sm border border-[var(--border-color)]'>
                     <div className='overflow-x-auto'>
                         <table className='w-full text-left border-collapse'>
                             <thead className='bg-[var(--bg-secondary)] text-[var(--text-secondary)] uppercase text-xs font-semibold tracking-wider'>
                                 <tr>
-                                    <th className='p-4 border-b border-white/10'>Date & Time</th>
-                                    <th className='p-4 border-b border-white/10'>IP Address</th>
-                                    <th className='p-4 border-b border-white/10'>Device / Browser</th>
+                                    <th className='p-4 border-b border-[var(--border-color)]'>Date & Time</th>
+                                    <th className='p-4 border-b border-[var(--border-color)]'>IP Address</th>
+                                    <th className='p-4 border-b border-[var(--border-color)]'>Device / Browser</th>
                                 </tr>
                             </thead>
-                            <tbody className='text-sm divide-y divide-white/5'>
+                            <tbody className='text-sm divide-y divide-[var(--border-color)]'>
                                 {history.length > 0 ? history.map((item) => (
-                                    <tr key={item._id} className='hover:bg-white/5 transition-colors duration-150 group'>
+                                    <tr key={item._id} className='hover:bg-[var(--bg-secondary)] transition-colors duration-150 group'>
                                         <td className='p-4 text-[var(--text-primary)] font-medium'>
                                             {new Date(item.loginAt).toLocaleString()}
                                         </td>
@@ -69,7 +70,7 @@ const LoginHistory = () => {
                     </div>
                 </div>
             </div>
-        </>
+        </MainLayout>
     );
 };
 

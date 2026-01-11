@@ -41,19 +41,16 @@ const SignUp = () => {
     };
 
     return (
-        <div className='flex items-center justify-center min-h-screen bg-cover bg-center relative overflow-hidden' style={{ backgroundImage: "url('/assets/bg-auth.png')" }}>
-            {/* Dark overlay for better contrast */}
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
-
-            <div className='w-96 border border-white/20 rounded-2xl bg-white/10 backdrop-blur-md p-10 shadow-2xl relative z-10 animate-fade-in-up transition-all duration-300 hover:shadow-indigo-500/20'>
+        <div className='flex items-center justify-center min-h-screen bg-[var(--bg-secondary)] relative overflow-hidden'>
+            <div className='w-96 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-10 shadow-xl relative z-10 animate-fade-in-up'>
                 <form onSubmit={handleSignUp}>
-                    <h4 className='text-3xl font-bold mb-8 text-white text-center tracking-wide drop-shadow-md'>Create Account</h4>
+                    <h4 className='text-3xl font-bold mb-8 text-[var(--text-primary)] text-center tracking-wide'>Create Account</h4>
 
                     <div className="flex flex-col gap-4">
                         <input
                             type="text"
                             placeholder='Name'
-                            className='input-box text-white placeholder-gray-300 border-white/20 bg-white/5 focus:bg-white/10 hover:bg-white/10 transition-colors'
+                            className='input-box bg-[var(--bg-primary)]'
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                         />
@@ -61,44 +58,44 @@ const SignUp = () => {
                         <input
                             type="text"
                             placeholder='Email'
-                            className='input-box text-white placeholder-gray-300 border-white/20 bg-white/5 focus:bg-white/10 hover:bg-white/10 transition-colors'
+                            className='input-box bg-[var(--bg-primary)]'
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                         />
 
-                        <div className='flex items-center bg-white/5 border border-white/20 rounded px-3 mb-2 focus-within:bg-white/10 hover:bg-white/10 transition-all'>
+                        <div className='flex items-center bg-[var(--bg-primary)] border border-[var(--border-color)] rounded px-3 mb-2 focus-within:ring-2 focus-within:ring-[var(--primary-color)]/20 transition-all'>
                             <input
                                 type={isShowPassword ? "text" : "password"}
                                 placeholder='Password'
-                                className='w-full text-sm bg-transparent outline-none py-2 text-white placeholder-gray-300'
+                                className='w-full text-sm bg-transparent outline-none py-2 text-[var(--text-primary)] placeholder-[var(--text-secondary)]'
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                             />
                             {isShowPassword ? (
                                 <FaRegEye
                                     size={22}
-                                    className="text-white/70 cursor-pointer hover:text-white transition-colors"
+                                    className="text-[var(--text-secondary)] cursor-pointer hover:text-[var(--primary-color)] transition-colors"
                                     onClick={() => toggleShowPassword()}
                                 />
                             ) : (
                                 <FaRegEyeSlash
                                     size={22}
-                                    className="text-white/70 cursor-pointer hover:text-white transition-colors"
+                                    className="text-[var(--text-secondary)] cursor-pointer hover:text-[var(--primary-color)] transition-colors"
                                     onClick={() => toggleShowPassword()}
                                 />
                             )}
                         </div>
                     </div>
 
-                    {error && <p className='text-red-300 text-xs pb-1 shadow-sm font-medium'>{error}</p>}
+                    {error && <p className='text-red-500 text-xs pb-1 font-medium bg-red-100 dark:bg-red-900/30 p-2 rounded mt-2'>{error}</p>}
 
-                    <button type="submit" className='btn-primary mt-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 shadow-lg hover:shadow-indigo-500/30 transition-all'>
+                    <button type="submit" className='btn-primary mt-4 w-full'>
                         SIGN UP
                     </button>
 
-                    <p className='text-sm text-center mt-6 text-gray-200'>
+                    <p className='text-sm text-center mt-6 text-[var(--text-secondary)]'>
                         Already have an account?{" "}
-                        <Link to='/login' className='font-medium text-indigo-300 underline hover:text-white transition-colors'>
+                        <Link to='/login' className='font-medium text-[var(--primary-color)] underline hover:opacity-80 transition-opacity'>
                             Login
                         </Link>
                     </p>

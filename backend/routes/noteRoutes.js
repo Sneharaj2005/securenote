@@ -9,14 +9,15 @@ const {
     permanentDeleteNote,
     unlockNote,
     forgotPIN,
-    resetPIN
+    resetPIN,
+    emptyTrash
 } = require('../controllers/noteController');
 const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
 router.route('/').get(protect, getNotes).post(protect, createNote);
-router.get('/trash', protect, getTrashNotes);
+router.route('/trash').get(protect, getTrashNotes).delete(protect, emptyTrash);
 router.put('/restore/:id', protect, restoreNote);
 router.delete('/permanent/:id', protect, permanentDeleteNote);
 router.post('/unlock/:id', protect, unlockNote);

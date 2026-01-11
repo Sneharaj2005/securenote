@@ -44,41 +44,38 @@ const ResetPIN = () => {
     };
 
     return (
-        <>
-            <Navbar />
-            <div className='flex items-center justify-center mt-28'>
-                <div className='w-96 border rounded bg-white px-7 py-10'>
-                    <form onSubmit={handleResetPIN}>
-                        <h4 className='text-2xl mb-7'>Reset PIN</h4>
+        <div className='flex items-center justify-center min-h-screen bg-[var(--bg-secondary)] relative overflow-hidden'>
+            <div className='w-96 bg-[var(--card-bg)] border border-[var(--border-color)] rounded-2xl p-10 shadow-xl relative z-10 animate-fade-in-up'>
+                <form onSubmit={handleResetPIN}>
+                    <h4 className='text-2xl mb-7 font-bold text-[var(--text-primary)] text-center'>Reset PIN</h4>
 
+                    <div className='space-y-4 mb-4'>
                         <input
                             type="password"
                             placeholder='New 4-digit PIN'
-                            className='input-box'
-                            value={pin}
+                            className='input-box bg-[var(--bg-primary)] tracking-widest text-center font-bold text-lg'
                             onChange={(e) => setPin(e.target.value)}
-                            maxLength={4}
                         />
 
                         <input
                             type="password"
                             placeholder='Confirm New PIN'
-                            className='input-box'
+                            className='input-box bg-[var(--bg-primary)] tracking-widest text-center font-bold text-lg'
                             value={confirmPin}
                             onChange={(e) => setConfirmPin(e.target.value)}
                             maxLength={4}
                         />
+                    </div>
 
-                        {error && <p className='text-red-500 text-xs pb-1'>{error}</p>}
-                        {message && <p className='text-green-500 text-xs pb-1'>{message}</p>}
+                    {error && <p className='text-red-500 text-xs pb-1 font-medium bg-red-100 dark:bg-red-900/30 p-2 rounded mb-2'>{error}</p>}
+                    {message && <p className='text-green-500 text-xs pb-1 font-medium bg-green-100 dark:bg-green-900/30 p-2 rounded mb-2'>{message}</p>}
 
-                        <button type='submit' className='btn-primary' disabled={loading}>
-                            {loading ? "Resetting..." : "Reset PIN"}
-                        </button>
-                    </form>
-                </div>
+                    <button type='submit' className='btn-primary w-full' disabled={loading}>
+                        {loading ? "Resetting..." : "Reset PIN"}
+                    </button>
+                </form>
             </div>
-        </>
+        </div>
     );
 };
 

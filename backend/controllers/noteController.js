@@ -132,6 +132,18 @@ const getTrashNotes = async (req, res) => {
     }
 };
 
+// @desc    Empty Trash
+// @route   DELETE /api/notes/trash
+// @access  Private
+const emptyTrash = async (req, res) => {
+    try {
+        await Note.deleteMany({ userId: req.user._id, isDeleted: true });
+        res.json({ message: 'Trash emptied successfully' });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 // @desc    Restore Note
 // @route   PUT /api/notes/restore/:id
 // @access  Private
@@ -315,6 +327,7 @@ module.exports = {
     permanentDeleteNote,
     unlockNote,
     forgotPIN,
-    resetPIN
+    resetPIN,
+    emptyTrash
 };
 

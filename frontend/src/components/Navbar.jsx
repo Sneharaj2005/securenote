@@ -4,8 +4,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { IoMdClose } from 'react-icons/io';
 
-const Navbar = ({ userInfo, onSearchNote, handleClearSearch }) => {
-    const [searchQuery, setSearchQuery] = useState('');
+const Navbar = ({ userInfo }) => {
     const { theme, toggleTheme } = useTheme();
     const navigate = useNavigate();
 
@@ -13,17 +12,6 @@ const Navbar = ({ userInfo, onSearchNote, handleClearSearch }) => {
         localStorage.clear();
         navigate('/login');
     };
-
-    const handleSearch = () => {
-        if (searchQuery) {
-            onSearchNote(searchQuery);
-        }
-    };
-
-    const onClearSearch = () => {
-        setSearchQuery("");
-        handleClearSearch();
-    }
 
     const getInitials = (name) => {
         if (!name) return "";
@@ -36,75 +24,45 @@ const Navbar = ({ userInfo, onSearchNote, handleClearSearch }) => {
     }
 
     return (
-        <div className='glass-effect flex items-center justify-between px-8 py-4 sticky top-0 z-50 transition-all duration-300 mx-4 mt-4 rounded-2xl'>
+        <div className='bg-white border-b border-slate-200 flex items-center justify-between px-6 py-3 sticky top-0 z-50'>
             <div className='flex items-center gap-2 cursor-pointer' onClick={() => navigate('/')}>
-                <img src="/C:/Users/Admin/.gemini/antigravity/brain/811941a0-e75e-45f2-bc1c-c81d85adb3d1/app_logo_1767949545143.png" alt="Logo" className='w-10 h-10 object-contain hover:scale-110 transition-transform' />
-                <h2 className='text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent hidden md:block'>SecureNotes</h2>
+                <h2 className='text-xl font-bold text-slate-800 hidden md:block'>SecureNotes</h2>
             </div>
 
             {userInfo && (
-                <div className='w-[40%] flex items-center bg-white/40 dark:bg-slate-800/40 px-4 rounded-xl border border-white/20 shadow-sm focus-within:shadow-md focus-within:bg-white/60 transition-all duration-300'>
-                    <FaMagnifyingGlass
-                        className='text-slate-400 mr-3'
-                    />
-                    <input
-                        type="text"
-                        placeholder='Search your notes...'
-                        className='w-full text-sm bg-transparent py-3 outline-none placeholder:text-slate-400'
-                        value={searchQuery}
-                        onChange={({ target }) => setSearchQuery(target.value)}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                handleSearch();
-                            }
-                        }}
-                    />
-
-                    {searchQuery && (
-                        <IoMdClose
-                            className='text-xl text-slate-400 cursor-pointer hover:text-red-500 transition-colors'
-                            onClick={onClearSearch}
-                        />
-                    )}
-                </div>
-            )}
-
-            {userInfo ? (
-                <div className='flex items-center gap-6'>
-
-                    <div className='flex gap-4 text-sm font-medium text-slate-700'>
-                        <button onClick={() => navigate('/trash')} className='hover:text-primary'>Trash</button>
-                        <button onClick={() => navigate('/history')} className='hover:text-primary'>History</button>
+                <div className='flex items-center gap-4'>
+                    <div className='flex gap-1 text-sm font-medium text-slate-600 bg-slate-100 p-1 rounded-lg'>
+                        <button onClick={() => navigate('/trash')} className='px-3 py-1.5 hover:bg-white hover:text-indigo-600 hover:shadow-sm rounded-md transition-all'>Trash</button>
+                        <button onClick={() => navigate('/history')} className='px-3 py-1.5 hover:bg-white hover:text-indigo-600 hover:shadow-sm rounded-md transition-all'>History</button>
                     </div>
 
                     <div className='relative group'>
-                        <div className='flex items-center gap-3 cursor-pointer p-1 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 rounded-lg transition-colors'>
-                            <div className='w-9 h-9 flex items-center justify-center rounded-full text-primary font-bold bg-primary/10 border border-primary/20 shadow-sm'>
+                        <div className='flex items-center gap-3 cursor-pointer p-1.5 hover:bg-slate-50 rounded-lg transition-colors'>
+                            <div className='w-8 h-8 flex items-center justify-center rounded-full text-white font-bold bg-indigo-600 shadow-sm text-xs'>
                                 {getInitials(userInfo.name)}
                             </div>
-                            <div className='hidden sm:block'>
-                                <p className='text-sm font-semibold text-[var(--text-primary)] leading-none'>{userInfo.name}</p>
-                                <p className='text-[10px] text-slate-500 font-medium mt-1 uppercase tracking-wider'>Account Info</p>
+                            <div className='hidden sm:block text-left'>
+                                <p className='text-xs font-semibold text-slate-700 leading-none'>{userInfo.name}</p>
+                                <p className='text-[10px] text-slate-400 font-medium mt-0.5'>Free Plan</p>
                             </div>
                         </div>
 
                         {/* Dropdown Menu */}
-                        <div className='absolute right-0 top-full mt-2 w-56 glass-effect border border-[var(--border-color)] rounded-xl shadow-xl overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform group-hover:translate-y-0 translate-y-2 z-[100]'>
-                            <div className='p-4 border-b border-[var(--border-color)] bg-slate-50/50 dark:bg-slate-800/50'>
-                                <p className='text-xs font-semibold text-slate-400 mb-1'>SIGNED IN AS</p>
-                                <p className='text-sm font-bold text-[var(--text-primary)] truncate'>{userInfo.name}</p>
-                                <p className='text-[11px] text-slate-500 truncate mt-0.5'>{userInfo.email}</p>
+                        <div className='absolute right-0 top-full mt-2 w-48 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right z-[100]'>
+                            <div className='p-3 border-b border-slate-100 bg-slate-50'>
+                                <p className='text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1'>Account</p>
+                                <p className='text-xs font-medium text-slate-700 truncate'>{userInfo.email}</p>
                             </div>
-                            <div className='p-2'>
+                            <div className='p-1'>
                                 <button
                                     onClick={() => navigate('/settings')}
-                                    className='w-full text-left px-3 py-2 text-sm text-[var(--text-primary)] hover:bg-primary/10 hover:text-primary rounded-lg transition-colors flex items-center gap-2'
+                                    className='w-full text-left px-3 py-2 text-sm text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 rounded-md transition-colors flex items-center gap-2'
                                 >
                                     Settings
                                 </button>
                                 <button
                                     onClick={onLogout}
-                                    className='w-full text-left px-3 py-2 text-sm text-red-500 hover:bg-red-500/10 rounded-lg transition-colors flex items-center gap-2'
+                                    className='w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors flex items-center gap-2'
                                 >
                                     Logout
                                 </button>
@@ -112,8 +70,6 @@ const Navbar = ({ userInfo, onSearchNote, handleClearSearch }) => {
                         </div>
                     </div>
                 </div>
-            ) : (
-                <></>
             )}
         </div>
     );

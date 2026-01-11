@@ -28,24 +28,24 @@ const UnlockNoteModal = ({ isShown, noteId, onClose, onUnlock }) => {
             isOpen={isShown}
             onRequestClose={onClose}
             contentLabel="Unlock Note"
-            className="w-[30%] bg-white rounded-md mx-auto mt-20 p-5 shadow-xl ring ring-slate-200 outline-none"
+            className="w-[90%] md:w-[350px] bg-[var(--card-bg)] border border-[var(--border-color)] rounded-xl mx-auto mt-20 p-6 shadow-2xl ring-1 ring-[var(--border-color)] outline-none animate-scale-in"
             ariaHideApp={false}
-            style={{ overlay: { backgroundColor: 'rgba(0,0,0,0.5)' } }}
+            style={{ overlay: { backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)' } }}
         >
             <div className='relative'>
                 <button
-                    className='w-8 h-8 rounded-full flex items-center justify-center absolute -top-3 -right-3 hover:bg-slate-50'
+                    className='w-8 h-8 rounded-full flex items-center justify-center absolute -top-4 -right-4 hover:bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors'
                     onClick={onClose}
                 >
-                    <MdClose className='text-lg text-slate-400' />
+                    <MdClose className='text-lg' />
                 </button>
 
-                <h2 className='text-lg font-medium mb-4'>Unlock Note</h2>
-                <div className='flex flex-col gap-3'>
+                <h2 className='text-xl font-bold text-[var(--text-primary)] mb-4 text-center'>Unlock Note</h2>
+                <div className='flex flex-col gap-4'>
                     <input
                         type="password"
                         placeholder='Enter PIN'
-                        className='input-box'
+                        className='input-box text-center tracking-widest text-lg'
                         value={pin}
                         onChange={(e) => { setPin(e.target.value); setError(''); }}
                         maxLength={4}

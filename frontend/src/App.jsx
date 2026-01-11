@@ -11,11 +11,15 @@ import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import ResetPIN from './pages/ResetPIN'
 
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 const App = () => {
   return (
     <Router>
       <Routes>
-        <Route path="/dashboard" exact element={<Home />} />
+        <Route path="/dashboard" exact element={<Home type="all" />} />
+        <Route path="/pinned" exact element={<Home type="pinned" />} />
         <Route path="/login" exact element={<Login />} />
         <Route path="/signup" exact element={<SignUp />} />
         <Route path="/history" exact element={<LoginHistory />} />
@@ -26,6 +30,7 @@ const App = () => {
         <Route path="/reset-pin/:token" exact element={<ResetPIN />} />
         <Route path="/" element={<Navigate to="/dashboard" />} />
       </Routes>
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop={false} closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover theme="colored" />
     </Router>
   )
 }

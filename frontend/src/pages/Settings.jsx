@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import Navbar from '../components/Navbar';
+import MainLayout from '../components/MainLayout';
 import axiosInstance from '../utils/axiosInstance';
 import { useNavigate } from 'react-router-dom';
 import { MdSettings, MdPerson, MdLock, MdCheck, MdPalette } from 'react-icons/md';
@@ -72,8 +72,7 @@ const Settings = () => {
     };
 
     return (
-        <>
-            <Navbar userInfo={userInfo} />
+        <MainLayout>
             <div className='container mx-auto px-4 md:px-8 mt-10 max-w-2xl'>
                 <div className='mb-8'>
                     <h2 className='text-3xl font-bold text-[var(--text-primary)] tracking-wide drop-shadow-sm flex items-center gap-3'>
@@ -179,7 +178,7 @@ const Settings = () => {
                     </div>
                 </div>
             </div>
-        </>
+        </MainLayout >
     );
 };
 

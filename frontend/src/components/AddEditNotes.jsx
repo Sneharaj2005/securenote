@@ -1,18 +1,54 @@
-import React, { useState } from 'react';
-import { MdClose } from 'react-icons/md';
+import React, { useState, useEffect } from 'react';
+import { MdClose, MdFormatBold, MdFormatItalic, MdFormatListBulleted } from 'react-icons/md';
+import ReactMarkdown from 'react-markdown';
 import axiosInstance from '../utils/axiosInstance';
 import DatePicker from "react-datepicker";
 import { toast } from 'react-toastify';
 
-const AddEditNotes = ({ type, noteData, onClose, getAllNotes }) => {
+const AddEditNotes = ({ noteData, type, getAllNotes, onClose }) => {
     const [title, setTitle] = useState(noteData?.title || '');
     const [content, setContent] = useState(noteData?.content || '');
     const [tags, setTags] = useState(noteData?.tags || []);
+    // Do not pre-fill PIN with hashed value. User must enter a new one to change it, or leave it to keep existing.
     const [pin, setPin] = useState('');
     const [reminder, setReminder] = useState(noteData?.reminder ? new Date(noteData.reminder) : null);
-    const [enablePin, setEnablePin] = useState(false);
+    const [enablePin, setEnablePin] = useState(noteData?.isProtected || false); // Use isProtected to toggle switch
+    const [isPinned, setIsPinned] = useState(noteData?.isPinned || false);
     const [isArchived, setIsArchived] = useState(noteData?.isArchived || false);
     const [error, setError] = useState(null);
+    const [lastSaved, setLastSaved] = useState(null);
+    const [isPreview, setIsPreview] = useState(false);
+
+    // Auto-save logic
+    useEffect(() => {
+        // Only auto-save if we are in edit mode and have basic data
+        if (type === 'edit' && noteData?._id && (title || content)) {
+            const timeoutId = setTimeout(() => {
+                handleAutoSave();
+            }, 2000); // Auto-save after 2 seconds of inactivity
+
+            return () => clearTimeout(timeoutId);
+        }
+    }, [title, content, tags, pin, reminder, isArchived, isPinned]);
+
+    const handleAutoSave = async () => {
+        try {
+            // Simplified update for auto-save (silent)
+            await axiosInstance.put('/notes/' + noteData._id, {
+                title,
+                content,
+                tags,
+                pin: enablePin && pin ? pin : undefined,
+                reminder,
+                isArchived,
+                isPinned
+            });
+            setLastSaved(new Date());
+            // Optional: toast.info("Auto-saved", { autoClose: 1000, hideProgressBar: true });
+        } catch (err) {
+            console.error("Auto-save failed", err);
+        }
+    };
 
     const addNewNote = async () => {
         try {
@@ -22,7 +58,8 @@ const AddEditNotes = ({ type, noteData, onClose, getAllNotes }) => {
                 tags,
                 pin: enablePin ? pin : null,
                 reminder,
-                isArchived
+                isArchived,
+                isPinned
             });
 
             if (response.data) {
@@ -44,7 +81,8 @@ const AddEditNotes = ({ type, noteData, onClose, getAllNotes }) => {
                 tags,
                 pin: enablePin && pin ? pin : undefined,
                 reminder,
-                isArchived
+                isArchived,
+                isPinned
             });
 
             if (response.data) {
@@ -82,42 +120,143 @@ const AddEditNotes = ({ type, noteData, onClose, getAllNotes }) => {
     };
 
     return (
-        <div className='relative p-2'>
+        <div className='relative p-4 md:p-6 bg-[var(--card-bg)] text-[var(--text-primary)]'>
             <button
-                className='w-10 h-10 rounded-xl flex items-center justify-center absolute -top-1 -right-1 hover:bg-rose-50 hover:text-rose-500 text-slate-400 transition-all duration-200'
+                className='w-10 h-10 rounded-full flex items-center justify-center absolute -top-4 -right-4 hover:bg-[var(--bg-primary)] text-[var(--text-secondary)] transition-all duration-200'
                 onClick={onClose}
             >
-                <MdClose className='text-2xl' />
+                <MdClose className='text-xl' />
             </button>
 
-            <div className='flex flex-col gap-2'>
-                <label className='input-label'>Note Title</label>
-                <input
-                    type="text"
-                    className='text-3xl font-bold text-slate-900 dark:text-white outline-none bg-transparent placeholder:text-slate-200'
-                    placeholder='Title of your note...'
-                    value={title}
-                    onChange={({ target }) => setTitle(target.value)}
-                />
-            </div>
+            <h2 className='text-xl font-bold text-[var(--text-primary)] mb-6 flex items-center justify-between'>
+                {type === 'edit' ? 'Edit Note' : 'Create New Note'}
+                {lastSaved && <span className="text-xs font-normal text-[var(--text-secondary)] bg-[var(--bg-primary)] px-2 py-1 rounded">Saved {lastSaved.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
+            </h2>
 
-            <div className='flex flex-col gap-2 mt-6'>
-                <label className='input-label'>Content</label>
-                <textarea
-                    className='text-base text-slate-600 dark:text-slate-300 outline-none bg-slate-50/50 dark:bg-slate-900/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 focus:border-primary/30 transition-all min-h-[200px] resize-none'
-                    placeholder='What is on your mind?'
-                    value={content}
-                    onChange={({ target }) => setContent(target.value)}
-                />
-            </div>
-
-            <div className='mt-6 grid grid-cols-1 md:grid-cols-2 gap-6'>
+            <div className='flex flex-col gap-4'>
                 <div>
-                    <label className='input-label'>Tags</label>
+                    <label className='input-label'>Title</label>
                     <input
                         type="text"
-                        className='input-box'
-                        placeholder='Work, Personal, Ideas...'
+                        className='input-box text-lg font-bold bg-[var(--bg-primary)]'
+                        placeholder='Note Title'
+                        value={title}
+                        onChange={({ target }) => setTitle(target.value)}
+                    />
+                </div>
+
+                <div>
+                    <div className='flex items-center justify-between mb-1'>
+                        <label className='input-label mb-0'>Content</label>
+                        <div className='flex bg-[var(--bg-secondary)] rounded-lg p-1 gap-1'>
+                            <button
+                                className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${!isPreview ? 'bg-white shadow text-[var(--primary-color)]' : 'text-[var(--text-secondary)] hover:bg-[var(--card-bg)]'}`}
+                                onClick={() => setIsPreview(false)}
+                            >
+                                Write
+                            </button>
+                            <button
+                                className={`px-3 py-1 text-xs font-medium rounded-md transition-all ${isPreview ? 'bg-white shadow text-[var(--primary-color)]' : 'text-[var(--text-secondary)] hover:bg-[var(--card-bg)]'}`}
+                                onClick={() => setIsPreview(true)}
+                            >
+                                Preview
+                            </button>
+                        </div>
+                    </div>
+
+                    {!isPreview ? (
+                        <>
+                            <div className='bg-[var(--bg-secondary)] border border-[var(--border-color)] border-b-0 rounded-t-lg p-2 flex items-center gap-2'>
+                                <button
+                                    className='p-1.5 rounded hover:bg-[var(--card-bg)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors'
+                                    onClick={() => {
+                                        const textarea = document.getElementById('content-textarea');
+                                        const start = textarea.selectionStart;
+                                        const end = textarea.selectionEnd;
+                                        const selectedText = content.substring(start, end);
+
+                                        if (selectedText) {
+                                            const newText = content.substring(0, start) + `**${selectedText}**` + content.substring(end);
+                                            setContent(newText);
+                                        } else {
+                                            const newText = content.substring(0, start) + `****` + content.substring(end);
+                                            setContent(newText);
+                                            setTimeout(() => {
+                                                textarea.focus();
+                                                textarea.setSelectionRange(start + 2, start + 2);
+                                            }, 0);
+                                        }
+                                    }}
+                                    title="Bold"
+                                >
+                                    <MdFormatBold className='text-lg' />
+                                </button>
+                                <button
+                                    className='p-1.5 rounded hover:bg-[var(--card-bg)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors'
+                                    onClick={() => {
+                                        const textarea = document.getElementById('content-textarea');
+                                        const start = textarea.selectionStart;
+                                        const end = textarea.selectionEnd;
+                                        const selectedText = content.substring(start, end);
+
+                                        if (selectedText) {
+                                            const newText = content.substring(0, start) + `*${selectedText}*` + content.substring(end);
+                                            setContent(newText);
+                                        } else {
+                                            const newText = content.substring(0, start) + `**` + content.substring(end);
+                                            setContent(newText);
+                                            setTimeout(() => {
+                                                textarea.focus();
+                                                textarea.setSelectionRange(start + 1, start + 1);
+                                            }, 0);
+                                        }
+                                    }}
+                                    title="Italic"
+                                >
+                                    <MdFormatItalic className='text-lg' />
+                                </button>
+                                <button
+                                    className='p-1.5 rounded hover:bg-[var(--card-bg)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors'
+                                    onClick={() => {
+                                        const textarea = document.getElementById('content-textarea');
+                                        const start = textarea.selectionStart;
+                                        const end = textarea.selectionEnd;
+                                        // Simple list item
+                                        const newText = content.substring(0, start) + `- ` + content.substring(end);
+                                        setContent(newText);
+                                        setTimeout(() => {
+                                            textarea.focus();
+                                            textarea.setSelectionRange(start + 2, start + 2);
+                                        }, 0);
+                                    }}
+                                    title="List"
+                                >
+                                    <MdFormatListBulleted className='text-lg' />
+                                </button>
+                            </div>
+                            <textarea
+                                id='content-textarea'
+                                className='input-box min-h-[200px] resize-none text-base font-normal bg-[var(--bg-primary)] rounded-t-none border-t-0'
+                                placeholder='Start writing... (Markdown supported)'
+                                value={content}
+                                onChange={({ target }) => setContent(target.value)}
+                            />
+                        </>
+                    ) : (
+                        <div className='input-box min-h-[245px] max-h-[400px] overflow-y-auto bg-[var(--bg-primary)] prose dark:prose-invert max-w-none'>
+                            {content ? <ReactMarkdown>{content}</ReactMarkdown> : <span className='text-slate-400 italic'>Nothing to preview</span>}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            <div className='mt-5 grid grid-cols-1 md:grid-cols-2 gap-5'>
+                <div>
+                    <label className='input-label'>Tags (comma separated)</label>
+                    <input
+                        type="text"
+                        className='input-box bg-[var(--bg-primary)]'
+                        placeholder='e.g. Work, Meeting, Idea'
                         value={tags.join(', ')}
                         onChange={(e) => setTags(e.target.value.split(',').map(tag => tag.trim()))}
                     />
@@ -130,66 +269,78 @@ const AddEditNotes = ({ type, noteData, onClose, getAllNotes }) => {
                         onChange={(date) => setReminder(date)}
                         showTimeSelect
                         dateFormat="Pp"
-                        className="input-box"
+                        className="input-box bg-[var(--bg-primary)]"
                         placeholderText="Set a reminder date"
                     />
                 </div>
             </div>
 
-            <div className='mt-8 flex items-center gap-6 p-4 bg-slate-50/50 dark:bg-slate-900/50 rounded-2xl border border-slate-100 dark:border-slate-800'>
-                <label className='flex items-center gap-3 cursor-pointer group'>
-                    <div className={`w-10 h-6 rounded-full p-1 transition-all duration-300 ${enablePin ? 'premium-gradient' : 'bg-slate-300'}`}>
-                        <div className={`w-4 h-4 bg-white rounded-full transition-transform duration-300 ${enablePin ? 'translate-x-4' : 'translate-x-0'}`}></div>
-                    </div>
+            <div className='mt-6 p-4 bg-[var(--bg-primary)] rounded-xl border border-[var(--border-color)] flex flex-col md:flex-row md:items-center gap-6'>
+                <label className='flex items-center gap-3 cursor-pointer group select-none'>
                     <input
                         type="checkbox"
-                        className='hidden'
+                        className='w-5 h-5 rounded border-[var(--border-color)] text-[var(--primary-color)] focus:ring-[var(--primary-color)]/20 transition-all'
                         checked={enablePin}
                         onChange={() => setEnablePin(!enablePin)}
                     />
-                    <span className='text-sm font-bold text-slate-700 dark:text-slate-300 group-hover:text-primary transition-colors'>
-                        {type === 'edit' ? 'Update Security' : 'Secure with PIN'}
+                    <span className='text-sm font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors'>
+                        {type === 'edit' ? 'Update Security PIN' : 'Secure with PIN'}
                     </span>
                 </label>
 
-                <label className='flex items-center gap-3 cursor-pointer group'>
-                    <div className={`w-10 h-6 rounded-full p-1 transition-all duration-300 ${isArchived ? 'premium-gradient' : 'bg-slate-300'}`}>
-                        <div className={`w-4 h-4 bg-white rounded-full transition-transform duration-300 ${isArchived ? 'translate-x-4' : 'translate-x-0'}`}></div>
-                    </div>
+                <label className='flex items-center gap-3 cursor-pointer group select-none'>
                     <input
                         type="checkbox"
-                        className='hidden'
+                        className='w-5 h-5 rounded border-[var(--border-color)] text-[var(--primary-color)] focus:ring-[var(--primary-color)]/20 transition-all'
                         checked={isArchived}
                         onChange={() => setIsArchived(!isArchived)}
                     />
-                    <span className='text-sm font-bold text-slate-700 dark:text-slate-300 group-hover:text-primary transition-colors'>
-                        Archive Note
+                    <span className='text-sm font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors'>
+                        {type === 'edit' ? 'Unarchive Note' : 'Archive Note'}
+                    </span>
+                </label>
+
+                <label className='flex items-center gap-3 cursor-pointer group select-none'>
+                    <input
+                        type="checkbox"
+                        className='w-5 h-5 rounded border-[var(--border-color)] text-[var(--primary-color)] focus:ring-[var(--primary-color)]/20 transition-all'
+                        checked={isPinned}
+                        onChange={() => setIsPinned(!isPinned)}
+                    />
+                    <span className='text-sm font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors'>
+                        Pin to Top
                     </span>
                 </label>
             </div>
 
             {enablePin && (
-                <div className='mt-4 animate-scale-in'>
+                <div className='mt-4 animate-scale-in p-4 bg-[var(--primary-color)]/5 rounded-xl border border-[var(--primary-color)]/20'>
+                    <label className='input-label text-[var(--primary-color)]'>Security PIN</label>
                     <input
                         type="password"
-                        className='input-box w-[200px] text-center tracking-[1em] font-bold text-lg'
+                        className='input-box w-[200px] text-center tracking-[0.5em] font-bold text-lg border-[var(--primary-color)]/30 focus:border-[var(--primary-color)] text-[var(--text-primary)] placeholder-[var(--text-secondary)]/50'
                         placeholder='****'
                         value={pin}
                         onChange={(e) => setPin(e.target.value)}
                         maxLength={4}
                     />
-                    <p className='text-[10px] text-slate-400 mt-2 font-bold uppercase tracking-widest'>Enter 4-digit security PIN</p>
+                    <p className='text-[11px] text-[var(--primary-color)] mt-2 font-medium'>Enter a 4-digit PIN to lock this note.</p>
                 </div>
             )}
 
-            {error && <p className='text-rose-500 text-xs font-bold mt-4 animate-pulse'>{error}</p>}
+            {error && <div className='mt-4 p-3 bg-red-500/10 text-red-500 text-sm font-medium rounded-lg border border-red-500/20 flex items-center gap-2 animate-pulse'>
+                <span className='w-1.5 h-1.5 rounded-full bg-red-500'></span>
+                {error}
+            </div>}
 
-            <button
-                className='btn-primary mt-8 shadow-xl shadow-indigo-500/20 py-4 text-base'
-                onClick={handleAddNote}
-            >
-                {type === 'edit' ? 'Update Note' : 'Create Secure Note'}
-            </button>
+            <div className='flex justify-end mt-8'>
+                <button
+                    className='btn-primary px-8 text-base shadow-lg shadow-[var(--primary-color)]/20'
+                    onClick={handleAddNote}
+                >
+                    {type === 'edit' ? 'Save Changes' : 'Create Note'}
+                </button>
+            </div>
         </div>
     );
 };
